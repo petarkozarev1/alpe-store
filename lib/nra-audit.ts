@@ -116,11 +116,11 @@ export async function fetchNraOrdersForMonth(year: number, month: number): Promi
 function escapeXml(str: string): string {
   if (!str) return ''
   return str
-    .replace(/&/g, '&')
-    .replace(/</g, '<')
-    .replace(/>/g, '>')
-    .replace(/"/g, '"')
-    .replace(/'/g, ''')
+    .split('&').join('&')
+    .split('<').join('<')
+    .split('>').join('>')
+    .split('"').join('"')
+    .split("'").join(''')
 }
 
 export function generateNraAuditXml(orders: NraOrder[], year: number, month: number, shopNumber: string): string {
