@@ -115,12 +115,17 @@ export async function fetchNraOrdersForMonth(year: number, month: number): Promi
 
 function escapeXml(str: string): string {
   if (!str) return ''
+  const amp = String.fromCharCode(38) + 'amp;'
+  const lt = String.fromCharCode(38) + 'lt;'
+  const gt = String.fromCharCode(38) + 'gt;'
+  const quot = String.fromCharCode(38) + 'quot;'
+  const apos = String.fromCharCode(38) + 'apos;'
   return str
-    .split('&').join('&')
-    .split('<').join('<')
-    .split('>').join('>')
-    .split('"').join('"')
-    .split("'").join(''')
+    .split(String.fromCharCode(38)).join(amp)
+    .split('<').join(lt)
+    .split('>').join(gt)
+    .split('"').join(quot)
+    .split("'").join(apos)
 }
 
 export function generateNraAuditXml(orders: NraOrder[], year: number, month: number, shopNumber: string): string {
