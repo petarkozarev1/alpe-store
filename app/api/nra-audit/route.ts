@@ -3,13 +3,32 @@ import { generateMonthlyNraAudit } from '@/lib/nra-audit'
 
 export const dynamic = 'force-dynamic'
 
+function unauthorized() {
+  return new NextResponse('Unauthorized', {
+    status: 401,
+    headers: {
+      'WWW-Authenticate': 'Basic realm="AMPÉ NRA Audit"',
+    },
+  })
+}
+
 export async function GET(req: NextRequest) {
   const secret = process.env.NRA_AUDIT_SECRET
-  const provided = req.nextUrl.searchParams.get('secret') || req.headers.get('x-nra-secret')
+  if (!secret) return unauthorized()
 
-  if (!secret || provided !== secret) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  const auth = req.headers.get('authorization')
+  if (!auth || !auth.startsWith('Basic ')) return unauthorized()
+
+  const encoded = auth.slice(6)
+  let decoded = ''
+  try {
+    decoded = Buffer.from(encoded, 'base64').toString('utf8')
+  } catch {
+    return unauthorized()
   }
+
+  const [user, pass] = decoded.split(':')
+  if (user !== 'nra' || pass !== secret) return unauthorized()
 
   const yearParam = req.nextUrl.searchParams.get('year')
   const monthParam = req.nextUrl.searchParams.get('month')
