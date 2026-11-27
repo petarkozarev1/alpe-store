@@ -114,6 +114,7 @@ export async function fetchNraOrdersForMonth(year: number, month: number): Promi
 }
 
 function escapeXml(str: string): string {
+  if (!str) return ''
   return str
     .replace(/&/g, '&')
     .replace(/</g, '<')
@@ -123,11 +124,10 @@ function escapeXml(str: string): string {
 }
 
 export function generateNraAuditXml(orders: NraOrder[], year: number, month: number, shopNumber: string): string {
-  const period = `${year}-${String(month).padStart(2, '0')}`
   const now = new Date().toISOString().replace(/[-:T]/g, '').slice(0, 14)
 
   const orderXml = orders.map((o, idx) => {
-    const items = o.items.split('\n').filter(Boolean).map((line, i) => {
+    const items = (o.items || '').split('\n').filter(Boolean).map((line) => {
       const parts = line.split('|').map(p => p.trim())
       const name = parts[0] || 'Product'
       const qty = parseFloat(parts[1]) || 1
