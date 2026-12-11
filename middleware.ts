@@ -1,14 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { isConfiguredP2GSource, P2G_COOKIE_MAX_AGE, P2G_COOKIE_NAME } from '@/lib/p2g/attribution'
+import { getSubidFromRequest, P2G_COOKIE_MAX_AGE, P2G_COOKIE_NAME } from '@/lib/p2g/attribution'
 import { localeCookieName } from '@/lib/i18n/config'
 
 export function middleware(request: NextRequest) {
-  const sourceId = request.nextUrl.searchParams.get('source_id')
-  if (isConfiguredP2GSource(sourceId, process.env.P2G_AFFILIATE_ID)) {
+  const subid = getSubidFromRequest(request.nextUrl.searchParams)
+  if (subid) {
     const destination = request.nextUrl.clone()
-    destination.searchParams.delete('source_id')
+    destination.searchParams.delete('subid')
     const response = NextResponse.redirect(destination)
-    response.cookies.set(P2G_COOKIE_NAME, sourceId!, {
+    response.cookies.set(P2G_COOKIE_NAME, subid, {
       httpOnly: true, sameSite: 'lax', secure: process.env.NODE_ENV !== 'development',
       path: '/', maxAge: P2G_COOKIE_MAX_AGE,
     })
