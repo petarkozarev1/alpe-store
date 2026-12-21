@@ -2,6 +2,7 @@ import { Client } from '@notionhq/client'
 import { getRequiredEnv } from '@/lib/stripe'
 
 const NRA_ORDERS_DATABASE_ID = process.env.NOTION_NRA_ORDERS_DATABASE_ID || '425fce6ba1ba8074b257e280b4a9b0cc'
+const STRIPE_ACCOUNT_ID = process.env.STRIPE_ACCOUNT_ID || 'acct_1Sp2eVRtiNmp7ZZ3'
 
 interface NraOrder {
   orderNumber: string
@@ -164,6 +165,7 @@ ${items}
 
   return `<?xml version="1.0" encoding="windows-1251"?>
 <audit>
+  <!-- Stripe Account ID: ${escapeXml(STRIPE_ACCOUNT_ID)} -->
   <eik>208982100</eik>
   <e_shop_n>${escapeXml(shopNumber || 'RF0000000')}</e_shop_n>
   <domain_name>www.ampewear.com</domain_name>
