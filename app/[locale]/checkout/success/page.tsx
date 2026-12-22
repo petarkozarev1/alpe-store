@@ -35,6 +35,7 @@ export default async function CheckoutSuccessPage({
   const isCod = cod === '1'
   let pixelValue = 0
   let pixelOrderId = isCod ? (order ?? '') : (session_id ?? '')
+  let displayOrderId = ''
 
   if (isCod) {
     // Only fire the COD Purchase if the order+value carry a valid server signature — never trust
@@ -42,12 +43,18 @@ export default async function CheckoutSuccessPage({
     if (order && value && sig && verifyCodOrder(order, value, sig)) {
       pixelValue = Number(value)
       pixelOrderId = order
+      displayOrderId = order
+    } else if (order) {
+      displayOrderId = order
     }
   } else if (session_id) {
     const session = await getPaidSession(session_id)
     if (session) {
       pixelValue = (session.amount_total ?? 0) / 100
       pixelOrderId = session.id ?? session_id
+      displayOrderId = session.id ?? session_id
+    } else {
+      displayOrderId = session_id
     }
   }
 
@@ -59,6 +66,11 @@ export default async function CheckoutSuccessPage({
           <span className="text-gold text-4xl">✓</span>
         </div>
         <h1 className="font-serif text-4xl font-bold text-onyx">Поръчката е приета!</h1>
+        {displayOrderId && (
+          <p className="font-sans text-sm text-stone">
+            Номер на поръчка: <span className="font-semibold text-onyx">{displayOrderId}</span>
+          </p>
+        )}
         <p className="font-sans text-base text-stone leading-relaxed">
           {isCod
             ? 'Благодарим ти. Изпратихме ти имейл с потвърждение. Ще се свържем с теб за детайли по доставката — плащаш в брой при получаване.'
