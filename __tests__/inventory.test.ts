@@ -3,10 +3,11 @@ import { inventoryMessage, offerButtonText, offerState, type InventorySnapshot }
 
 const mockQuery = jest.fn()
 const mockUpdate = jest.fn()
+const mockRetrieve = jest.fn()
 
 jest.mock('@notionhq/client', () => ({
   Client: jest.fn(() => ({
-    pages: { update: (...args: unknown[]) => mockUpdate(...args) },
+    pages: { update: (...args: unknown[]) => mockUpdate(...args), retrieve: (...args: unknown[]) => mockRetrieve(...args) },
     dataSources: {
       query: (...args: unknown[]) => mockQuery(...args),
       retrieve: jest.fn().mockResolvedValue({ id: 'inventory-data-source' }),
@@ -22,8 +23,8 @@ function row(code: 'daily' | 'evening', stock: number, status: string) {
     properties: {
       Продукт: { title: [{ plain_text: code }] },
       Код: { rich_text: [{ plain_text: code }] },
-      Наличност: { number: stock },
-      Статус: { select: { name: status } },
+      Наличност: { type: 'number', number: stock },
+      Статус: { type: 'select', select: { name: status } },
     },
   }
 }
@@ -41,6 +42,7 @@ describe('inventory status and button labels', () => {
     clearInventoryCache()
     mockQuery.mockReset().mockResolvedValue({ results: [] })
     mockUpdate.mockReset().mockResolvedValue({})
+    mockRetrieve.mockReset().mockImplementation(({ page_id }: { page_id: string }) => Promise.resolve(row(page_id === 'page-evening' ? 'evening' : 'daily', 5, 'В наличност')))
     jest.spyOn(console, 'warn').mockImplementation(() => {})
     jest.spyOn(console, 'error').mockImplementation(() => {})
   })

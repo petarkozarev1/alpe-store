@@ -8,10 +8,10 @@ describe('locale middleware composition', () => {
 
   it('captures P2G attribution before locale routing and preserves the destination', () => {
     process.env.P2G_AFFILIATE_ID = 'VPL5EQ42'
-    const response = middleware(new NextRequest('https://www.ampewear.com/shop?source_id=VPL5EQ42'))
+    const response = middleware(new NextRequest('https://www.ampewear.com/shop?subid=VPL5EQ42'))
     expect(response.status).toBe(307)
     expect(response.headers.get('location')).toBe('https://www.ampewear.com/shop')
-    expect(response.cookies.get('alpe_p2g_source')?.value).toBe('VPL5EQ42')
+    expect(response.cookies.get('alpe_p2g_subid')?.value).toBe('VPL5EQ42')
   })
 
   it('internally serves Bulgarian at the existing unprefixed URLs', () => {

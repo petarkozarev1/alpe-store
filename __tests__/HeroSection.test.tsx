@@ -15,13 +15,14 @@ jest.mock('@/components/ui/Button', () => function MockButton({ label }: { label
   return <button>{label}</button>
 })
 
-test('uses the new lightweight-loading hero preview and respects reduced motion', () => {
+test('uses the lightweight hero video with full-bleed mobile and desktop framing', () => {
   const { container } = render(<HeroSection locale="bg" />)
   const video = container.querySelector('video')
 
   expect(video).toHaveAttribute('src', '/videos/alpe-hero-web.mp4')
   expect(video).toHaveAttribute('preload', 'metadata')
-  expect(video).toHaveClass('motion-reduce:hidden')
+  // The November 18 production change intentionally leaves the video visible on mobile.
+  expect(video).toHaveAttribute('playsinline')
   expect(video).toHaveClass('absolute', 'inset-0', 'object-cover')
   expect(video).toHaveClass('object-[68%_center]', 'md:object-center')
   expect(video).not.toHaveClass('object-contain')

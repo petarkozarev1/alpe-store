@@ -1,6 +1,8 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import ProductPage from '@/components/shop/ProductPage'
 import { useCartStore } from '@/lib/store/cartStore'
+import { PricingProvider } from '@/components/pricing/PricingProvider'
+import { getPricingSnapshot } from '@/lib/sale'
 import type { InventorySnapshot } from '@/lib/stock'
 
 jest.mock('@/components/analytics/MetaPixel', () => ({
@@ -41,7 +43,7 @@ beforeEach(() => {
 })
 
 test('shows Coming soon and does not add a pair while stock is expected', () => {
-  render(<ProductPage />)
+  render(<PricingProvider snapshot={getPricingSnapshot(new Date('2026-12-31T12:00:00Z'))}><ProductPage /></PricingProvider>)
   const buttons = screen.getAllByRole('button', { name: 'Очаквайте скоро' })
   expect(buttons.length).toBeGreaterThan(0)
   buttons.forEach(button => expect(button).toBeDisabled())
@@ -54,7 +56,7 @@ test('shows Sold out when the selected bundle needs more pairs than Notion has',
     daily: { code: 'daily', stock: 1, status: 'В наличност' },
     evening: { code: 'evening', stock: 4, status: 'Изчерпан' },
   }
-  render(<ProductPage />)
+  render(<PricingProvider snapshot={getPricingSnapshot(new Date('2026-12-31T12:00:00Z'))}><ProductPage /></PricingProvider>)
   fireEvent.click(screen.getByRole('radio', { name: /2 чифта/ }))
   const soldOut = screen.getAllByRole('button', { name: 'Изчерпан' })
   expect(soldOut.length).toBeGreaterThan(0)
@@ -66,8 +68,8 @@ test('keeps the normal add-to-cart label when both pairs in a bundle are in stoc
     daily: { code: 'daily', stock: 5, status: 'В наличност' },
     evening: { code: 'evening', stock: 5, status: 'В наличност' },
   }
-  render(<ProductPage />)
+  render(<PricingProvider snapshot={getPricingSnapshot(new Date('2026-12-31T12:00:00Z'))}><ProductPage /></PricingProvider>)
   fireEvent.click(screen.getByRole('radio', { name: /2 чифта/ }))
   fireEvent.click(screen.getAllByRole('button', { name: 'Вечерни' })[0])
-  expect(screen.getByRole('button', { name: 'Добави в количката — €89.99 →' })).toBeEnabled()
+  expect(screen.getByRole('button', { name: 'Добави в количката — €119.98 →' })).toBeEnabled()
 })
