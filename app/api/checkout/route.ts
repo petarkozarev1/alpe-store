@@ -71,7 +71,7 @@ export async function POST(req: Request) {
     const shippingAmount = deliveryAmount(pairs)
     const intlFee = office ? 0 : internationalFee(shipping.country)
     const shippingLabel = summary?.shippingLabel || shipping.deliveryMethod || 'Доставка'
-    const affiliateId = getP2GAttribution(cookies().get(P2G_COOKIE_NAME)?.value, process.env.P2G_AFFILIATE_ID)
+    const affiliateId = getP2GAttribution(cookies().get(P2G_COOKIE_NAME)?.value)
     const chargedProducts = +(bundlePrice - promo.amount).toFixed(2)
 
     const siteUrl = checkoutSiteUrl()

@@ -1,4 +1,4 @@
-import { getP2GAttribution, isConfiguredP2GSource } from '@/lib/p2g/attribution'
+import { getP2GAttribution, getSubidFromRequest } from '@/lib/p2g/attribution'
 import { buildP2GPostbackUrl, isP2GEligible } from '@/lib/p2g/reporter'
 import { verifyNotionSignature } from '@/lib/p2g/notion-webhook'
 import { createHmac } from 'crypto'
@@ -10,27 +10,30 @@ const order = {
 }
 
 describe('P2G attribution', () => {
-  it('accepts only the configured affiliate identifier', () => {
-    expect(isConfiguredP2GSource('VPL5EQ42', 'VPL5EQ42')).toBe(true)
-    expect(isConfiguredP2GSource('attacker', 'VPL5EQ42')).toBe(false)
-    expect(getP2GAttribution('VPL5EQ42', 'VPL5EQ42')).toBe('VPL5EQ42')
+  it('captures a nonempty click subid and trims the saved cookie', () => {
+    expect(getSubidFromRequest(new URLSearchParams('subid=click-123'))).toBe('click-123')
+    expect(getSubidFromRequest(new URLSearchParams('source_id=old'))).toBeNull()
+    expect(getP2GAttribution(' click-123 ')).toBe('click-123')
+    expect(getP2GAttribution(' ')).toBeNull()
   })
 })
 
-describe('P2G delayed reporting', () => {
-  it('waits a full 15 days and excludes cancelled or reported orders', () => {
-    expect(isP2GEligible(order, 'VPL5EQ42', '2026-08-15T23:59:59.999Z')).toBe(false)
-    expect(isP2GEligible(order, 'VPL5EQ42', '2026-08-16T00:00:00.000Z')).toBe(true)
-    expect(isP2GEligible({ ...order, paymentStatus: 'Cancelled' }, 'VPL5EQ42', '2026-08-20T00:00:00.000Z')).toBe(false)
-    expect(isP2GEligible({ ...order, p2gReported: true }, 'VPL5EQ42', '2026-08-20T00:00:00.000Z')).toBe(false)
+describe('P2G paid-order reporting', () => {
+  it('requires a paid order, positive amount, click id and not already reported', () => {
+    expect(isP2GEligible(order)).toBe(true)
+    expect(isP2GEligible({ ...order, paymentStatus: 'Cancelled' })).toBe(false)
+    expect(isP2GEligible({ ...order, p2gReported: true })).toBe(false)
+    expect(isP2GEligible({ ...order, affiliateId: '' })).toBe(false)
+    expect(isP2GEligible({ ...order, paidAmountCents: 0 })).toBe(false)
   })
 
-  it('sends the P2G product id, ftd status, paid payout and alpee brand', () => {
+  it('sends sale event, click id, order id, amount and EUR', () => {
     const url = buildP2GPostbackUrl(order, 'https://example.test/postback')
-    expect(url.searchParams.get('customer_id')).toBe('KI3VPAIN')
-    expect(url.searchParams.get('status')).toBe('ftd')
-    expect(url.searchParams.get('payout')).toBe('44.99')
-    expect(url.searchParams.get('brand')).toBe('alpee')
+    expect(url.searchParams.get('event')).toBe('sale')
+    expect(url.searchParams.get('click_id')).toBe('VPL5EQ42')
+    expect(url.searchParams.get('order_id')).toBe('order-1')
+    expect(url.searchParams.get('amount')).toBe('44.99')
+    expect(url.searchParams.get('currency')).toBe('EUR')
     expect(url.toString()).not.toContain('email')
     expect(url.toString()).not.toContain('name')
   })

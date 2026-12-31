@@ -42,6 +42,13 @@ export default function Footer() {
                     </Link>
                   </li>
                 ))}
+                {col.links.some(link => link.href === '/returns') && (
+                  <li>
+                    <Link href={localizedPath('/returns#withdrawal', locale)} className="font-sans text-xs text-linen/80 hover:text-gold transition-colors">
+                      {locale === 'en' ? 'Withdraw from the contract' : 'Отказ от договора'}
+                    </Link>
+                  </li>
+                )}
               </ul>
             </div>
           ))}

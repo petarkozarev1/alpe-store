@@ -157,7 +157,7 @@ export async function decrementInventory(counts: Record<StockCode, number>): Pro
       // Retrieve page to discover actual property names and types
       const page = await notion.pages.retrieve({ page_id: row.pageId })
       const properties = (page as { properties?: Record<string, { type?: string }> }).properties ?? {}
-      const update: Record<string, unknown> = {}
+      const update: NonNullable<Parameters<Client['pages']['update']>[0]['properties']> = {}
       for (const [name, prop] of Object.entries(properties)) {
         if (prop.type === 'number' || name.toLowerCase().includes('наличност')) {
           update[name] = prop.type === 'number' ? { number: next } : { rich_text: [{ text: { content: String(next) } }] }

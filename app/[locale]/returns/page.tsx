@@ -3,6 +3,7 @@ import { isLocale } from '@/lib/i18n/config'
 import { localizeContent } from '@/components/i18n/LocalizedContent'
 import { createLocalizedPageMetadata } from '@/lib/seo'
 import SellerDetails from '@/components/legal/SellerDetails'
+import WithdrawalForm from '@/components/legal/WithdrawalForm'
 import { EMAILS } from '@/lib/brand'
 
 export function generateMetadata({ params }: { params: { locale: string } }) {
@@ -45,6 +46,8 @@ export default function ReturnsPage({ params }: { params: { locale: string } }) 
             </div>
           ))}
         </div>
+
+        <WithdrawalForm locale={params.locale} />
 
         <div className="bg-sand/40 rounded-2xl p-8 max-w-xl">
           <h3 className="font-serif text-xl text-iron mb-2">Имате въпрос за връщане?</h3>

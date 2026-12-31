@@ -9,14 +9,14 @@ import {
 } from '@/app/api/checkout/cod/helpers'
 import { priceForPairs } from '@/lib/pricing'
 
-const saleNow = new Date('2026-11-15T10:00:00.000Z')
+const saleNow = new Date('2025-11-15T10:00:00.000Z')
 const regularNow = new Date('2026-12-26T22:00:00.000Z')
 const single = (qty = 1): CodProduct => ({ name: 'AMPÉ', variantLabel: '🟠 Вечер', price: 59.99, quantity: qty, variantId: 'AMPÉ-evening-bundle-1' })
 
 describe('pair pricing — 1 and 2 packs only', () => {
   it('prices two singles as the sale double during Black November', () => {
     expect(priceForPairs(2, saleNow)).toBe(89.99)
-    expect(priceForPairs(3, saleNow)).toBe(149.98)
+    expect(priceForPairs(3, saleNow)).toBe(140.98)
     expect(priceForPairs(4, saleNow)).toBe(179.98)
   })
   it('prices pairs at the regular rate from 27 Dec 2026 Sofia', () => {

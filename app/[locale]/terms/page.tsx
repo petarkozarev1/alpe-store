@@ -45,6 +45,7 @@ export default function TermsPage({ params }: { params: { locale: string } }) {
           <section>
             <h2 className="font-serif text-xl text-iron mb-3">4. Връщане и замяна</h2>
             <p>Имате право да се откажете от договора в срок от <strong>14 календарни дни</strong> от получаване на продукта, без да посочвате причина — съгласно чл. 50 от Закона за защита на потребителите и Директива 2011/83/ЕС. За упражняване на правото на отказ се свържете с нас на {EMAILS.hello} с номера на поръчката си. Продуктът трябва да е в оригинална опаковка и без видими повреди. Пратката се връща с куриера, с който е доставена — Спиди, Еконт или Pigeon. Разходите за обратна доставка са за наша сметка.</p>
+            <p className="mt-3">{params.locale === 'en' ? 'You may also exercise your right of withdrawal using the online function: ' : 'Можете да упражните правото си на отказ и чрез онлайн функцията: '}<a href="/returns#withdrawal" className="text-iron underline underline-offset-4">{params.locale === 'en' ? 'Withdraw from the contract here' : 'Откажете се от договора тук'}</a>{params.locale === 'en' ? '. We will acknowledge receipt by email without undue delay, no later than the end of the working day, including your statement and submission date and time.' : '. Ще потвърдим получаването на изявлението по имейл без неоправдано забавяне, най-късно до края на работния ден, като посочим съдържанието и датата и часа на подаване.'}</p>
           </section>
 
           <section>

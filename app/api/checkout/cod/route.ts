@@ -75,7 +75,7 @@ export async function POST(req: Request) {
     const codFee = COD_FEE
     const total = +(subtotal - promo.amount + shippingAmount + codFee).toFixed(2)
     const orderId = makeCodOrderId()
-    const affiliateId = getP2GAttribution(cookies().get(P2G_COOKIE_NAME)?.value, process.env.P2G_AFFILIATE_ID)
+    const affiliateId = getP2GAttribution(cookies().get(P2G_COOKIE_NAME)?.value)
 
     const itemsText = described.itemsText
     const nameParts = (shipping.name ?? '').trim().split(' ')

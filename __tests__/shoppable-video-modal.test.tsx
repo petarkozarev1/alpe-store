@@ -14,8 +14,11 @@ jest.mock('@/components/inventory/useInventory', () => ({
 }))
 
 beforeEach(() => {
+  jest.useFakeTimers({ now: new Date('2026-12-31T12:00:00Z') })
   useCartStore.setState({ items: [], isDrawerOpen: false, pairLimit: null })
 })
+
+afterEach(() => jest.useRealTimers())
 
 test('adds a single Daily pair from the video modal and opens the cart', () => {
   const onClose = jest.fn()
@@ -37,9 +40,9 @@ test('clip 05 starts at 7 seconds and a double pack uses the pair price', () => 
   render(<ShoppableVideoModal locale="bg" index={3} onClose={() => {}} onIndex={() => {}} />)
   expect(document.querySelector('video')?.getAttribute('src')).toBe('/videos/pdp/05.mp4#t=7')
   fireEvent.click(screen.getByRole('radio', { name: /2 чифта/ }))
-  fireEvent.click(screen.getByRole('button', { name: /Добави в количката — €89\.99/ }))
+  fireEvent.click(screen.getByRole('button', { name: /Добави в количката — €119\.98/ }))
   expect(useCartStore.getState().items[0]).toMatchObject({
     variantId: 'AMPÉ-daily-daily-bundle-2',
-    price: 89.99,
+    price: 119.98,
   })
 })

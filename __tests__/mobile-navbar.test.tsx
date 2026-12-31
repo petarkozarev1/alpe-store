@@ -40,11 +40,13 @@ test('the mobile language control is one switch that flips to English', () => {
   expect(screen.queryByRole('link', { name: 'en' })).not.toBeInTheDocument()
 })
 
-test('the order button stays on desktop and the cream wordmark is shared', () => {
+test('desktop and mobile have separate responsive order buttons and cream wordmarks', () => {
   renderNav()
   const orders = screen.getAllByRole('link', { name: 'Поръчай сега' })
-  expect(orders).toHaveLength(1)
-  expect(orders[0].parentElement?.className).toContain('hidden')
+  expect(orders).toHaveLength(2)
+  expect(orders[0].parentElement?.className).toContain('hidden md:flex')
+  expect(orders[1].parentElement?.className).toContain('md:hidden')
+  expect(orders.every(link => link.getAttribute('href') === '/shop')).toBe(true)
   expect(screen.getByRole('switch')).toHaveAttribute('aria-checked', 'false')
   expect(screen.getAllByRole('link', { name: 'Switch to English' })).toHaveLength(1)
   const marks = screen.getAllByRole('link', { name: 'AMPÉ' })
@@ -62,12 +64,13 @@ test('the order button stays on desktop and the cream wordmark is shared', () =>
   }
 })
 
-test('english keeps a single desktop shop button and checks the language switch', () => {
+test('english keeps separate responsive shop buttons and checks the language switch', () => {
   renderNav('en')
   const toggle = screen.getByRole('switch', { name: 'Language: English. Switch to Bulgarian' })
   expect(toggle).toHaveAttribute('aria-checked', 'true')
   expect(toggle).toHaveAttribute('href', '/')
   expect(toggle).toHaveTextContent('en')
-  expect(screen.getAllByRole('link', { name: 'Shop now' })).toHaveLength(1)
+  expect(screen.getAllByRole('link', { name: 'Shop now' })).toHaveLength(2)
+  expect(screen.getAllByRole('link', { name: 'Shop now' }).every(link => link.getAttribute('href') === '/en/shop')).toBe(true)
   expect(screen.getAllByRole('link', { name: 'Switch to Bulgarian' })).toHaveLength(1)
 })
